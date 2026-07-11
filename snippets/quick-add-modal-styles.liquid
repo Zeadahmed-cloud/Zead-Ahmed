@@ -23,29 +23,31 @@
     --style-border-radius-buttons-secondary: var(--style-border-radius-inputs);
   }
 
-  .quick-add-modal .product-details .quantity-selector {
-    border-radius: var(--style-border-radius-inputs);
-  }
-
-  @media screen and (min-width: 750px) {
-    .quick-add-modal {
-      width: var(--quick-add-modal-width);
-      height: var(--quick-add-modal-height);
-      max-width: none;
-    }
-  }
+  /* ==========================================================================
+     Modal shell
+     ========================================================================== */
 
   .quick-add-modal {
     padding: 0;
-    border: var(--style-border-popover);
+    border: none;
+    border-radius: var(--style-border-radius-sm);
     overflow: hidden;
-    box-shadow: 0 5px 30px rgb(0 0 0 / var(--opacity-15));
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.18);
+    background-color: var(--color-background);
+
+    @media screen and (min-width: 750px) {
+      width: min(31rem, 90vw);
+      height: auto;
+      max-width: none;
+      max-height: 85vh;
+    }
 
     @media screen and (max-width: 749px) {
       position: fixed;
       margin: auto 0 0 0;
       min-height: unset;
       max-width: 100%;
+      max-height: 92vh;
       border-radius: 0;
       overflow: clip;
       height: fit-content;
@@ -65,12 +67,6 @@
     }
   }
 
-  .quick-add-modal .view-more-details__wrapper {
-    @media screen and (max-width: 749px) {
-      display: none;
-    }
-  }
-
   .quick-add-modal[open] {
     animation: modalSlideInTop var(--animation-speed) var(--animation-easing) forwards;
   }
@@ -79,18 +75,37 @@
     animation: modalSlideOutTop var(--animation-speed) var(--animation-easing) forwards;
   }
 
+  /* ==========================================================================
+     Close button - plain "X", no background
+     ========================================================================== */
+
   .quick-add-modal__close {
     position: absolute;
-    top: var(--margin-2xs);
-    right: var(--margin-2xs);
-    transition: transform 0.15s var(--animation-timing-bounce);
+    top: var(--padding-2xl);
+    right: var(--padding-2xl);
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    background: transparent;
+    color: var(--color-foreground);
     z-index: var(--layer-raised);
     overflow: visible;
     transform-origin: center;
+    transition: opacity var(--animation-speed) var(--animation-easing),
+      transform var(--animation-speed) var(--animation-easing);
+  }
+
+  .quick-add-modal__close svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .quick-add-modal__close:hover {
+    opacity: 0.6;
   }
 
   .quick-add-modal__close:active {
-    transform: scale(0.99) translateY(1px);
+    transform: scale(0.92);
   }
 
   .quick-add-modal__close {
@@ -101,513 +116,373 @@
     &:focus-visible::after {
       content: '';
       position: absolute;
-      inset: 0;
-      border-radius: calc(var(--style-border-radius-popover) - var(--margin-2xs));
+      inset: -10px;
+      border-radius: 50%;
       outline: var(--focus-outline-width) solid currentColor;
     }
   }
 
+  /* ==========================================================================
+     Content layout
+     Image + title/price/description sit side by side at the top; the variant
+     picker and buy buttons span the full width beneath them. The desktop
+     "product-details" wrapper is flattened so its children can be placed on
+     the same grid used for the small-screen (JS-flattened) markup.
+     ========================================================================== */
+
   .quick-add-modal__content {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    grid-template-rows: 100% 1fr;
-    position: relative;
-    overflow-y: auto;
-    max-height: 100vh;
-    flex-grow: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto;
+  column-gap: var(--padding-xl);
+  row-gap: 0;
+  position: relative;
+  overflow-y: auto;
+  max-height: 85vh;
+  padding: var(--padding-2xl);
 
-    @media screen and (max-width: 749px) {
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: auto;
-      padding-inline: var(--padding-xl);
-      padding-block: var(--padding-xl);
-      gap: var(--gap-lg);
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      height: auto; /* Prevent a bug in Safari where height:fit-content is not respected */
-      max-height: 100vh;
-    }
-  }
-
-  .quick-add-modal__content .media-gallery--grid .media-gallery__grid {
+  @media screen and (max-width: 749px) {
     grid-template-columns: 1fr;
+    column-gap: var(--padding-lg);
+    padding: var(--padding-2xl);
+    padding-top: calc(var(--padding-2xl) + var(--padding-lg));
+    max-height: 92vh;
   }
-
-  .quick-add-modal__content .media-gallery--grid.media-gallery--two-column .product-media-container:first-child {
-    grid-column: auto;
-  }
-
-  .quick-add-modal__content {
-    /* One column */
-    .media-gallery--grid:not(.media-gallery--two-column) .product-media > *,
-      /* Two column, small first image */
-      .media-gallery--grid.media-gallery--two-column:not(.media-gallery--large-first-image)
-      .product-media-container:nth-of-type(odd)
-      .product-media > *,
-      /* Two column, large first image */
-      .media-gallery--grid.media-gallery--two-column.media-gallery--large-first-image
-        .product-media-container:is(:first-of-type, :nth-of-type(even))
-        .product-media > *,
-        /* Carousel */
-      .media-gallery--carousel slideshow-container {
-      border-top-left-radius: 0;
-      border-bottom-left-radius: 0;
-    }
-  }
-
-  .quick-add-modal__content .view-more-details__wrapper {
-    display: flex;
-    justify-content: flex-start;
-    width: 100%;
-  }
-
-  .view-more-details__wrapper .view-more-details {
-    display: flex;
-    align-items: center;
-    width: fit-content;
-  }
-
-  .quick-add-modal__content .product-header {
-    @media screen and (max-width: 749px) {
-      display: flex;
-      flex-direction: column;
-      grid-column: 2 / -1;
-      grid-row: 1;
-      padding-right: var(--padding-2xl);
-    }
-  }
-
-  .quick-add-modal__content .product-header a:not(product-price *) {
-    @media screen and (max-width: 749px) {
-      font-size: var(--font-size--md);
-      font-weight: 500;
-      color: inherit;
-      width: fit-content;
-    }
-  }
-
-  .quick-add-modal__content variant-picker,
-  .quick-add-modal__content product-form-component {
-    @media screen and (max-width: 749px) {
-      grid-column: 1 / -1;
-    }
-  }
-
-  .quick-add-modal__content .product-media-container__zoom-button {
-    cursor: default;
-  }
-
-  .quick-add-modal__content .product-details {
-    grid-column: 4 / -1;
-    grid-row: 1 / span 2;
-    display: flex;
-    flex-direction: column;
-    justify-content: stretch;
-    height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-    position: relative;
-
-    dialog[open] & {
-      animation: fadeSlideIn 0.3s var(--animation-timing-fade-in) both;
-      animation-delay: 0.1s;
-    }
-
-    @media screen and (max-width: 749px) {
-      grid-column: 2 / span 2;
-      grid-row: span 1;
-      max-height: 100%;
-      height: 100%;
-    }
-  }
-
-  @property --quick-add-modal-mask-start {
-    syntax: '<length>';
-    initial-value: 0px;
-    inherits: false;
-  }
-
-  @property --quick-add-modal-mask-end {
-    syntax: '<length>';
-    initial-value: 0px;
-    inherits: true;
-  }
-
-  @keyframes detect-scroll {
-    from,
-    to {
-      --can-scroll: ;
-    }
-  }
-
-  @supports (animation-timeline: scroll(self)) {
-    dialog[open] .quick-add-modal__content .product-details {
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 var(--quick-add-modal-mask-start), #000 100%);
-      animation: 0.3s var(--animation-timing-fade-in) 0.1s both fadeSlideIn, scrollStart 1s linear both,
-        scrollEnd 1s linear both, detect-scroll 1ms linear none;
-      animation-timeline: auto, scroll(self), scroll(self), scroll(self);
-      animation-range: normal, 0px 48px, calc(100% - 48px) 100%, 0% 100%;
-    }
-  }
-
-  @keyframes scrollStart {
-    from {
-      --quick-add-modal-mask-start: 0px;
-    }
-    to {
-      --quick-add-modal-mask-start: 48px;
-    }
-  }
-
-  @keyframes scrollEnd {
-    from {
-      --quick-add-modal-mask-end: 0px;
-    }
-    to {
-      --quick-add-modal-mask-end: 48px;
-    }
-  }
-
-  .quick-add-modal__content .product-details > .group-block {
-    flex-grow: 1;
-    width: auto;
-  }
+}
 
   .quick-add-modal__content > * {
+    min-width: 0;
     min-height: 0;
   }
 
-  .quick-add-modal__content .product-details :is(.view-product-title, .buy-buttons-block) {
-    flex: 0 0 auto;
-  }
-  .quick-add-modal__content .product-details :is(.buy-buttons-block) {
-    margin-top: auto;
-    position: sticky;
-    bottom: 0;
-    padding-bottom: var(--padding-3xl);
-    background-color: var(--color-background);
-    z-index: var(--layer-raised);
-
-    &::before {
-      --quick-add-modal-mask-end-progressive-enhanced: 0px;
-
-      position: absolute;
-      content: '';
-      display: block;
-      inset: auto 0 100% 0;
-      pointer-events: none;
-      height: min(var(--gap-2xl), var(--gap));
-      background-color: inherit;
-      mask-image: linear-gradient(
-        to top,
-        #000 0%,
-        #000 calc(var(--gap-2xs)),
-        transparent calc(100% - var(--quick-add-modal-mask-end-progressive-enhanced)),
-        transparent
-      );
-    }
+  /* The "_product-details" block wraps its entire content in a `render 'group'`
+     call, which itself wraps children in ".group-block > .group-block-content".
+     Flatten all three wrapper levels so the real content (title, price group,
+     variant picker, buy buttons, description) become direct grid items. */
+  .quick-add-modal__content .product-details,
+  .quick-add-modal__content .product-details > .group-block,
+  .quick-add-modal__content .product-details > .group-block > .group-block-content {
+    display: contents;
   }
 
-  .quick-add-modal__content .product-details .buy-buttons-block:has(gift-card-recipient-form) {
-    position: static;
-    padding-bottom: 0;
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
+  /* ==========================================================================
+     Product image
+     ========================================================================== */
+
+ .quick-add-modal__content .product-information__media {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  align-self: stretch;
+  width: 100%;
+  min-height: 100px; 
+  height: 100%;
+  animation: fadeIn 0.4s var(--animation-timing-fade-in, ease) both;
+}
+
+  .quick-add-modal__content .product-information__media media-gallery {
+    pointer-events: none;
   }
 
-  .quick-add-modal__content .product-details .buy-buttons-block:has(gift-card-recipient-form) > product-form-component {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
+  /* Stretch every wrapper level so the image fills the full height of the
+     title/price/description column instead of sitting at a fixed square size. */
+  .quick-add-modal__content .product-information__media media-gallery,
+  .quick-add-modal__content .product-information__media slideshow-container,
+  .quick-add-modal__content .product-information__media slideshow-slides,
+  .quick-add-modal__content .product-information__media slideshow-slide,
+  .quick-add-modal__content .product-media-container,
+  .quick-add-modal__content .product-media {
+    height: 100%;
   }
 
-  .quick-add-modal__content .product-details .buy-buttons-block:has(gift-card-recipient-form) form {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
+  .quick-add-modal__content .product-media-container,
+  .quick-add-modal__content .product-media {
+    border-radius: var(--style-border-radius-sm);
+    overflow: hidden;
   }
 
-  .quick-add-modal__content .product-details .buy-buttons-block:has(gift-card-recipient-form)::before {
+  .quick-add-modal__content .product-media-container img,
+  .quick-add-modal__content .product-media img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  .quick-add-modal__content .product-information__media slideshow-slide[aria-hidden='true'] {
     display: none;
   }
 
-  .quick-add-modal__content .product-details .buy-buttons-block__bar {
-    display: block;
-    position: sticky;
-    bottom: 0;
-    margin-top: auto;
-    padding-block: var(--gap-md) var(--padding-3xl);
-    background-color: var(--color-background);
-    z-index: var(--layer-raised);
-
-    &::before {
-      --quick-add-modal-mask-end-progressive-enhanced: 0px;
-
-      position: absolute;
-      content: '';
-      display: block;
-      inset: auto 0 100% 0;
-      pointer-events: none;
-      height: min(var(--gap-2xl), var(--gap));
-      background-color: inherit;
-      mask-image: linear-gradient(
-        to top,
-        #000 0%,
-        #000 calc(var(--gap-2xs)),
-        transparent calc(100% - var(--quick-add-modal-mask-end-progressive-enhanced)),
-        transparent
-      );
-    }
+  .quick-add-modal__content .product-information__media :is(slideshow-arrows, slideshow-controls) {
+    display: none;
   }
 
-  @supports (animation-timeline: scroll(self)) {
-    .quick-add-modal__content .product-details :is(.buy-buttons-block)::before,
-    .quick-add-modal__content .product-details .buy-buttons-block__bar::before {
-      --mask-if-scroll: var(--can-scroll) var(--quick-add-modal-mask-end);
-      --mask-if-no-scroll: 48px;
-      --quick-add-modal-mask-end-progressive-enhanced: var(--mask-if-scroll, var(--mask-if-no-scroll));
-      height: calc(var(--gap-2xs) + 48px);
-    }
-  }
-
-  .quick-add-modal__content .product-details .variant-picker {
-    flex: 0 0 auto;
-
-    padding-block: min(var(--gap-2xl), var(--gap));
-    margin-block-end: calc(var(--focus-outline-offset) + var(--focus-outline-width));
-  }
-
-  .quick-add-modal__content .variant-option--swatches {
-    padding-inline-start: var(--padding-2xs);
-  }
-
-  .quick-add-modal__content .variant-option--swatches legend {
-    margin-inline-start: calc(-1 * var(--padding-2xs));
-  }
-
-  .quick-add-modal__content:not(:has(.product-information__media)) .product-details {
-    grid-column: 1 / -1;
-  }
+  /* ==========================================================================
+     Title
+     ========================================================================== */
 
   .quick-add-modal__content .view-product-title {
-    display: flex;
-    padding-block: 0;
-    margin-block-end: 12px;
-
-    /* Prevent overlap between title and close button */
-    padding-inline-end: calc(var(--padding-2xl) + calc(var(--minimum-touch-target) / 2));
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: 0;
+    padding-inline-end: calc(var(--padding-2xl) + var(--minimum-touch-target) / 2);
   }
 
   .quick-add-modal__content .view-product-title a {
-    color: inherit;
+    color: var(--color-foreground);
     text-decoration: none;
-    text-align: left;
     font-size: var(--font-size--2xl);
-    font-weight: 600;
-    line-height: 1.2;
+    font-weight: 500;
+    line-height: 1.3;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    transition: color 0.2s var(--animation-easing);
   }
 
-  .quick-add-modal__content .product-details product-price {
-    --text-align: left;
+  /* ==========================================================================
+     Price
+     Desktop markup nests price inside a merchant-configured "Header" group,
+     itself ".group-block > .group-block-content" (one level deeper than the
+     wrapper flattened above); mobile markup nests it inside the JS-built
+     ".product-header". Only the price itself is shown - any other content in
+     that inner group (eg. a merchant-configured heading block) stays hidden,
+     matching this design.
+     ========================================================================== */
+
+  .quick-add-modal__content .group-block {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    padding: 0 !important;
   }
 
-  .quick-add-modal__content .product-details product-price.text-block--align-center {
-    margin-inline: 0;
-  }
-
-  .quick-add-modal__content .product-details product-price.text-center {
-    --text-align: left;
-  }
-
-  .quick-add-modal__content .product-details product-price > * {
-    text-align: left;
-  }
-
-  .quick-add-modal__content
-    .product-details
-    *:not(
-      .group-block,
-      .group-block-content,
-      .buy-buttons-block,
-      .buy-buttons-block *,
-      .view-product-title,
-      .view-product-title *,
-      variant-picker,
-      variant-picker *,
-      product-price,
-      product-price *,
-      product-inventory,
-      product-inventory *,
-      .view-more-details__wrapper,
-      .view-more-details__wrapper *
-    ) {
-    @media screen and (min-width: 750px) {
-      /* stylelint-disable-next-line declaration-no-important */
-      display: none !important;
-    }
-  }
-
-  .quick-add-modal__content
-    .group-block:not(
-      :has(
-          .buy-buttons-block,
-          .buy-buttons-block *,
-          .view-product-title,
-          .view-product-title *,
-          variant-picker,
-          variant-picker *,
-          product-price,
-          product-price *,
-          product-inventory,
-          product-inventory *,
-          .view-more-details__wrapper,
-          .view-more-details__wrapper *
-        ),
-      .buy-buttons-block
-    ) {
+  /* Scoped to the *inner* group-block-content (nested inside the outer one
+     flattened above) so we don't accidentally hide the title/variant-picker/
+     buy-buttons/description that live alongside it in the outer group. */
+  .quick-add-modal__content .group-block-content .group-block-content > *:not(product-price) {
     display: none;
   }
 
-  @media screen and (min-width: 750px) {
-    .quick-add-modal__content .group-block-content {
-      gap: 0;
-    }
-
-    .quick-add-modal__content .media-gallery__grid {
-      gap: min(var(--gap-2xs), var(--image-gap));
-      border-radius: var(--style-border-radius-popover, 0);
-    }
-
-    .quick-add-modal__content .media-gallery--grid .product-media img {
-      border-radius: 0;
-    }
-  }
-
-  .quick-add-modal__content .product-details > .group-block {
-    padding-block: var(--padding-3xl) 0;
-  }
-
-  .quick-add-modal__content :where(.product-details > .group-block > .group-block-content > *) {
-    padding-inline: var(--padding-3xl);
-  }
-
-  .quick-add-modal__content slideshow-slide:not([aria-hidden='false']) {
-    content-visibility: auto;
-  }
-
-  .quick-add-modal__content .product-information__media {
-    width: 100%;
-    grid-column: 1 / span 1;
-    grid-row: 1;
-    position: relative;
-    top: 0;
-    animation: fadeIn 0.4s var(--animation-timing-fade-in) both;
-
-    @media screen and (min-width: 750px) {
-      position: sticky;
-      grid-column: 1 / 4;
-      width: var(--quick-add-modal-gallery-width);
-      overflow-y: auto;
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-
-  .quick-add-modal__content .product-information__media media-gallery {
-    pointer-events: none;
-
-    @media screen and (min-width: 750px) {
-      position: absolute;
-      inset: 0;
-    }
-  }
-
-  .quick-add-modal media-gallery {
-    padding: 0;
-  }
-
-  .quick-add-modal__content .product-information__media slideshow-arrows {
-    display: none;
-  }
-
-  .quick-add-modal__content .product-information__media slideshow-container {
-    display: block;
-  }
-
-  .quick-add-modal__content .product-information__media slideshow-slides {
+  .quick-add-modal__content .product-header {
+    grid-column: 2;
+    grid-row: 1 / 3;
     display: flex;
     flex-direction: column;
-    gap: var(--gap-2xs);
-    overflow: visible;
-    scroll-snap-type: none;
+    gap: var(--gap-sm);
+    margin: 0;
+    padding: 0;
+    padding-inline-end: calc(var(--padding-2xl) + var(--minimum-touch-target) / 2);
   }
 
-  .quick-add-modal__content .product-information__media slideshow-slide {
-    width: 100%;
-    flex: none;
-    scroll-snap-align: unset;
-    position: relative;
-    transform: none;
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.3s var(--animation-easing);
+  .quick-add-modal__content .product-header a:not(product-price *) {
+    color: var(--color-foreground);
+    text-decoration: none;
+    font-size: var(--font-size--2xl);
+    font-weight: 500;
+    line-height: 1.3;
   }
 
-  .quick-add-modal__content .product-information__media slideshow-slide[aria-hidden='true'] {
-    @media screen and (max-width: 749px) {
-      display: none;
-    }
+  .quick-add-modal__content product-price,
+  .quick-add-modal__content product-price * {
+    /* stylelint-disable-next-line declaration-no-important */
+    text-align: left !important;
+    font-size: var(--font-size--2xl) !important;
+    font-weight: 400 !important;
+    color: var(--color-foreground) !important;
   }
 
-  .quick-add-modal__content .product-information__media slideshow-slide:nth-child(1) {
-    animation: fadeSlideIn 0.3s var(--animation-timing-fade-in) both;
+  /* ==========================================================================
+     Description
+     ========================================================================== */
+
+  .quick-add-modal__content .text-block.rte {
+    grid-column: 2;
+    grid-row: 3;
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-size: var(--font-size--md);
+    line-height: 1.55;
+    color: var(--color-foreground-subdued, var(--color-foreground));
   }
 
-  .quick-add-modal__content .product-information__media slideshow-slide:nth-child(2) {
-    animation: fadeSlideIn 0.3s var(--animation-timing-fade-in) both;
-    animation-delay: 0.05s;
+  .quick-add-modal__content .text-block.rte > :first-child {
+    margin-block-start: 0;
   }
 
-  .quick-add-modal__content .product-information__media slideshow-slide:nth-child(3) {
-    animation: fadeSlideIn 0.3s var(--animation-timing-fade-in) both;
-    animation-delay: 0.1s;
+  .quick-add-modal__content .text-block.rte > :last-child {
+    margin-block-end: 0;
   }
 
-  .quick-add-modal__content .product-information__media :is(slideshow-controls, slideshow-controls[thumbnails]) {
+  /* Divider block isn't part of this design */
+  .quick-add-modal__content .divider,
+  .quick-add-modal__content hr {
     display: none;
   }
 
-  .quick-add-modal__content .sticky-content,
-  .quick-add-modal__content .sticky-content--desktop {
-    top: 0;
+  /* ==========================================================================
+     Variant picker - spans the full width below the image/text row
+     ========================================================================== */
+
+  .quick-add-modal__content variant-picker {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    width: auto;
+    margin-top: var(--padding-2xl);
+    padding: 0 !important;
   }
 
-  .quick-add-modal__content .text-block.rte:not(product-price),
+  /* Flex + order (rather than relying on DOM/product option order) so Color
+     (buttons) always appears above Size (forced to a dropdown - see
+     variant-main-picker.liquid), regardless of how options are ordered on
+     the product. */
+  .quick-add-modal__content .variant-picker__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--padding-lg);
+  }
+
+  .quick-add-modal__content .variant-option {
+    margin: 0;
+    order: 0;
+  }
+
+  .quick-add-modal__content .variant-option--dropdowns {
+    order: 1;
+  }
+
+  .quick-add-modal__content .variant-option--buttons legend,
+  .quick-add-modal__content .variant-option--dropdowns > label {
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground-subdued, var(--color-foreground));
+    margin-block-end: var(--padding-xs);
+  }
+
+  /* Color options: one merged, divided control instead of separate pill buttons */
+  .quick-add-modal__content .variant-option--buttons {
+    gap: 0;
+    border: 1px solid var(--color-variant-border);
+    border-radius: var(--style-border-radius-xs);
+    overflow: hidden;
+  }
+
+  .quick-add-modal__content .variant-option__button-label {
+    flex: 1 1 0;
+    min-width: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding-block: var(--padding-lg);
+  }
+
+  .quick-add-modal__content .variant-option__button-label::before,
+  .quick-add-modal__content .variant-option__button-label::after,
+  .quick-add-modal__content .variant-option__button-label__pill {
+    display: none;
+  }
+
+  .quick-add-modal__content .variant-option__button-label + .variant-option__button-label {
+    border-left: 1px solid var(--color-variant-border);
+  }
+
+  .quick-add-modal__content .variant-option__button-label:has(:checked) {
+    border-left: 3px solid var(--color-selected-variant-border);
+  }
+
+  .quick-add-modal__content .variant-option__button-label:has(:checked) + .variant-option__button-label {
+    border-left: 1px solid var(--color-variant-border);
+  }
+
+  .quick-add-modal__content .variant-option__button-label__text {
+    font-size: var(--font-size--md);
+    color: var(--color-foreground);
+  }
+
+  /* Size dropdown */
+  .quick-add-modal__content .variant-option__select-wrapper {
+    border: 1px solid var(--color-variant-border);
+    border-radius: var(--style-border-radius-xs);
+  }
+
+  .quick-add-modal__content .variant-option__select {
+    padding-block: var(--padding-lg);
+    font-size: var(--font-size--md);
+  }
+
+  /* ==========================================================================
+     Buy buttons row - quantity selector + full-width Add to cart button
+     ========================================================================== */
+
+  .quick-add-modal__content .buy-buttons-block,
+  .quick-add-modal__content > product-form-component {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    position: static;
+    margin-top: var(--padding-2xl);
+    padding: 0 !important;
+    background: none;
+  }
+
+  .quick-add-modal__content .buy-buttons-block::before {
+    display: none;
+  }
+
+  .quick-add-modal__content .product-form-buttons {
+    display: flex;
+    align-items: stretch;
+    gap: var(--padding-md);
+  }
+
+  .quick-add-modal__content .quantity-selector-wrapper {
+    flex: 0 0 auto;
+  }
+
+  .quick-add-modal__content quantity-selector-component {
+    height: 100%;
+    border: 1px solid var(--color-variant-border);
+    border-radius: var(--style-border-radius-xs);
+  }
+
+  .quick-add-modal__content add-to-cart-component {
+    flex: 1 1 auto;
+    display: flex;
+  }
+
+  .quick-add-modal__content .add-to-cart-button {
+    width: 100%;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    border-radius: var(--style-border-radius-xs);
+    padding-block: var(--padding-lg);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    font-weight: 500;
+  }
+
+  .quick-add-modal__content .add-to-cart-icon {
+    display: none;
+  }
+
+  .quick-add-modal__content .add-to-cart-text__content::after {
+    content: '';
+    display: inline-block;
+    width: 1.1em;
+    height: 0.75em;
+    margin-inline-start: var(--gap-sm);
+    vertical-align: middle;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='1' y1='8' x2='22' y2='8'/%3E%3Cpolyline points='15,1 22,8 15,15'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='1' y1='8' x2='22' y2='8'/%3E%3Cpolyline points='15,1 22,8 15,15'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .quick-add-modal__content .quantity-label,
+  .quick-add-modal__content .quantity-rules,
+  .quick-add-modal__content .product-form-text__error,
+  .quick-add-modal__content .accelerated-checkout-block,
   .quick-add-modal__content .view-more-details__wrapper {
     display: none;
-  }
-
-  @keyframes fadeSlideIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 {% endstylesheet %}

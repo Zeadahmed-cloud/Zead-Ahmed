@@ -58,6 +58,13 @@
           assign swatch_count = product_option.values | map: 'swatch' | compact | size
           assign variant_style = block_settings.variant_style
 
+          # The "Size" option always renders as a dropdown select, regardless of
+          # the configured variant style for the other options.
+          assign option_name_downcase = product_option.name | downcase
+          if option_name_downcase == 'size'
+            assign variant_style = 'dropdowns'
+          endif
+
           if swatch_count > 0 and block_settings.show_swatches
             if block_settings.variant_style == 'dropdown'
               assign variant_style = 'swatch_dropdown'
@@ -86,7 +93,7 @@
               {{- product_option.selected_value -}}
             </span>
           </div>
-        {%- elsif variant_style == 'swatch' or block_settings.variant_style == 'buttons' -%}
+        {%- elsif variant_style == 'swatch' or variant_style == 'buttons' -%}
           <fieldset
             class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
             data-fieldset-index="{{ fieldset_index }}"
@@ -174,7 +181,7 @@
             {% endif %}
           </fieldset>
           {%- assign fieldset_index = fieldset_index | plus: 1 -%}
-        {%- elsif block_settings.variant_style == 'dropdowns' -%}
+        {%- elsif variant_style == 'dropdowns' -%}
           {%
             # There is an opportunity to build a custom select component that will allow us to style the select element further (animation for dropdown, swatches shown in the dropdown options, etc)
             # It's too bad as it mean rebuilding baked in behaviours but I think we've already done that for the locale selectors
@@ -187,6 +194,8 @@
               # (original width / original height) x new height (20px at the moment) = new width
               assign new_width = settings.variant_swatch_width | times: 1.0 | divided_by: settings.variant_swatch_height | times: 20
             endif
+
+            assign choose_option_placeholder = product_option.name | downcase | prepend: 'Choose your '
           %}
 
           <div class="variant-option variant-option--dropdowns">
@@ -204,6 +213,14 @@
                 name="options[{{ product_option.name | escape }}]"
                 class="variant-option__select"
               >
+                <option
+                  value=""
+                  disabled
+                  selected
+                  hidden
+                >
+                  {{ choose_option_placeholder }}
+                </option>
                 {%- for product_option_value in product_option.values -%}
                   <option
                     value="{{ product_option_value | escape }}"
@@ -212,9 +229,6 @@
                     data-option-value-id="{{ product_option_value.id }}"
                     data-variant-id="{{ product_option_value.variant.id }}"
                     data-connected-product-url="{{ product_option_value.product_url }}"
-                    {% if product_option_value.selected %}
-                      selected="selected"
-                    {% endif %}
                   >
                     {% if product_option_value.available == false %}
                       {{ product_option_value | escape }} - {{ 'content.unavailable' | t }}

@@ -463,15 +463,14 @@ export class ProductCard extends ProductCardLink {
   };
 
   /**
-   * Intercepts the click event on the product card anchor, we want
-   * to use this to add an intermediate state to the history.
-   * This intermediate state captures the page we were on so that we
-   * navigate back to the same page when the user navigates back.
-   * In addition to that, it captures the product card anchor so that we
-   * have the specific product card in view.
+   * Intercepts the click event on the product card. When a quick-add component
+   * is available, opens the product in the quick-add modal instead of navigating
+   * away from the page. Falls back to navigation (with an intermediate history
+   * state so the back button returns to this product card) when there's no
+   * quick-add modal to open, or when the user asked for a new tab/window.
    *
    * A product card can have other interactive elements like variant picker,
-   * so we do not navigate if the click was on one of those elements.
+   * so we do not navigate or open the modal if the click was on one of those elements.
    *
    * @param {Event} event
    */
@@ -491,6 +490,17 @@ export class ProductCard extends ProductCardLink {
     const link = this.refs.productCardLink;
     if (!link.href) return;
     const linkURL = new URL(link.href);
+
+    // Open the product in the quick-add modal instead of navigating away from the
+    // current page, unless the user explicitly asked for a new tab/window.
+    const shouldOpenInNewTab =
+      event instanceof MouseEvent && (event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1);
+
+    if (!shouldOpenInNewTab && this.refs.quickAdd) {
+      event.preventDefault();
+      this.refs.quickAdd.handleClick(event);
+      return;
+    }
 
     const productCardAnchor = link.getAttribute('id');
     if (!productCardAnchor) return;

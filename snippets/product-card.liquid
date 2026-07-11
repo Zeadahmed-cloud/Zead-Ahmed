@@ -133,4 +133,13 @@
       display: none;
     }
   }
+
+  /* The card itself opens the quick-add modal on click, so the name, price,
+     and the hover "Choose"/"Add" quick-add button are redundant here - they
+     still show inside the modal once it opens. */
+  .product-card a[ref='productTitleLink'],
+  .product-card product-price,
+  .product-card .quick-add {
+    display: none;
+  }
 {% endstylesheet %}

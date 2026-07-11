@@ -222,6 +222,7 @@ export class QuickAddComponent extends Component {
       const productFormComponent = productGrid.querySelector('product-form-component');
       const variantPicker = productGrid.querySelector('variant-picker');
       const productPrice = productGrid.querySelector('product-price');
+      const productDescription = productGrid.querySelector('.text-block.rte');
       const productTitle = document.createElement('a');
       productTitle.textContent = this.dataset.productTitle || '';
 
@@ -239,6 +240,9 @@ export class QuickAddComponent extends Component {
 
       if (variantPicker) {
         productGrid.appendChild(variantPicker);
+      }
+      if (productDescription) {
+        productGrid.appendChild(productDescription);
       }
       if (productFormComponent) {
         productGrid.appendChild(productFormComponent);
